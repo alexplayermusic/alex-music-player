@@ -148,6 +148,39 @@ audio{display:none}
   body{padding-top:25px}
   .player-card{padding:30px}
 }
+  .song-info{
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+min-width:0;
+flex:1;
+}
+.song-wave{
+display:flex;
+align-items:center;
+gap:3px;
+height:15px;
+margin:5px 0 0 20px;
+}
+.song-wave span{
+display:block;
+width:3px;
+height:4px;
+border-radius:4px;
+background:#b96cff;
+box-shadow:0 0 6px #b96cff;
+}
+.song-wave.active span{
+animation:waveMove .75s ease-in-out infinite alternate;
+}
+.song-wave.active span:nth-child(2){animation-delay:.12s}
+.song-wave.active span:nth-child(3){animation-delay:.24s}
+.song-wave.active span:nth-child(4){animation-delay:.36s}
+.song-wave.active span:nth-child(5){animation-delay:.48s}
+@keyframes waveMove{
+from{height:4px;opacity:.65}
+to{height:15px;opacity:1}
+}
 </style>
 </head>
 
@@ -302,8 +335,18 @@ function render(){
     del.setAttribute("aria-label","Elimina " + song.name);
     del.onclick = () => removeSong(song.id);
 
-    li.append(name,del);
-    songs.append(li);
+    const info = document.createElement("div");
+info.className = "song-info";
+info.append(name);
+
+const wave = document.createElement("div");
+wave.className = "song-wave" + (i===index ? " active" : "");
+wave.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
+
+info.append(wave);
+
+li.append(info,del);
+songs.append(li);
   });
 }
 
