@@ -452,14 +452,17 @@ function formatTime(seconds){
   return mins + ":" + secs;
 }
 
-function updatePlayButton(){
-  const playing = !audio.paused;
-  playButton.textContent = playing ? "Ⅱ" : "▶";
-  playButton.setAttribute("aria-label",playing ? "Pausa" : "Riproduci");
-}
-
 async function selectSong(i){
   if(i < 0 || i >= playlist.length) return;
+
+  if(index === i){
+    if(audio.paused){
+      audio.play().catch(()=>{});
+    }else{
+      audio.pause();
+    }
+    return;
+  }
 
   index = i;
   const token = ++selectionToken;
@@ -479,7 +482,6 @@ async function selectSong(i){
   document.getElementById("duration").textContent = "0:00";
   seek.value = 0;
   render();
-  showScreen("player");
 
   const tags = await readTags(song.blob);
   if(token !== selectionToken) return;
@@ -507,7 +509,7 @@ async function selectSong(i){
       showCover(url);
       document.getElementById("playerStatus").textContent = "Copertina trovata online";
     }else{
-      showCover(null); // Mostra il logo al posto della luna
+      showCover(null);
       document.getElementById("playerStatus").textContent = "Logo Alex Music Player";
     }
   }
@@ -517,6 +519,7 @@ async function selectSong(i){
   }catch(e){
     document.getElementById("playerStatus").textContent = "Premi Play per ascoltare";
   }
+
   updatePlayButton();
 }
 
