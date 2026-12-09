@@ -342,7 +342,7 @@ info.className = "song-info";
 info.append(name);
 
 const wave = document.createElement("div");
-wave.className = "song-wave" + (i===index ? " active" : "");
+wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
 wave.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
 
 info.append(wave);
