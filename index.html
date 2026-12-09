@@ -430,6 +430,20 @@ audio.addEventListener("ended", () => {
   updatePlayButton();
   render();
 });
+  audio.addEventListener("play", () => {
+  updatePlayButton();
+  render();
+});
+
+audio.addEventListener("pause", () => {
+  updatePlayButton();
+  render();
+});
+
+audio.addEventListener("ended", () => {
+  updatePlayButton();
+  render();
+});
 
 function formatTime(seconds){
   if(!Number.isFinite(seconds) || seconds < 0) return "0:00";
