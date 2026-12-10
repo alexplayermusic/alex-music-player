@@ -571,8 +571,18 @@ files.addEventListener("change",async function(){
   this.value = "";
 });
 
+function updatePlayButton(finished = false){
+  const playing = !audio.paused && !finished;
 
-function playPause(){
+  playButton.textContent = finished ? "■" : playing ? "Ⅱ" : "▶";
+
+  playButton.setAttribute(
+    "aria-label",
+    finished ? "Brano terminato" : playing ? "Pausa" : "Riproduci"
+  );
+}
+
+  function playPause(){
   if(!playlist.length) return;
 
   if(index === -1){
