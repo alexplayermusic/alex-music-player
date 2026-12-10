@@ -589,7 +589,7 @@ function next(){
   if(!playlist.length) return;
 
   if(index < playlist.length - 1){
-    selectSong(index + 1 false);
+    selectSong(index + 1, false);
   }else{
     audio.pause();
     audio.currentTime = audio.duration || audio.currentTime;
