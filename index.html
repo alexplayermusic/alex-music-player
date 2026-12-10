@@ -603,6 +603,7 @@ function previous(){
   }else{
     selectSong((index-1+playlist.length)%playlist.length);
   }
+}
 
 document.getElementById("addButton").addEventListener("click",()=>files.click());
 document.getElementById("backButton").addEventListener("click",()=>showScreen("library"));
