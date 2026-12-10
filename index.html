@@ -497,10 +497,15 @@ async function selectSong(i, autoplay = true){
     }
   }
 
+ if(autoplay){
   try{
     await audio.play();
   }catch(e){
     document.getElementById("playerStatus").textContent = "Premi Play per ascoltare";
+  }
+}else{
+  document.getElementById("playerStatus").textContent = "Brano pronto per la riproduzione";
+} 
   }
 
   updatePlayButton();
