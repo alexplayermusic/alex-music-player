@@ -571,17 +571,21 @@ files.addEventListener("change",async function(){
   this.value = "";
 });
 
+
 function playPause(){
   if(!playlist.length) return;
+
   if(index === -1){
     selectSong(0);
   }else if(audio.paused){
+    if(audio.ended){
+      audio.currentTime = 0;
+    }
     audio.play().catch(()=>{});
   }else{
     audio.pause();
   }
 }
-
 
 function next(){
   if(!playlist.length) return;
