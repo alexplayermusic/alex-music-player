@@ -626,7 +626,15 @@ document.getElementById("playButton").addEventListener("click",playPause);
 document.getElementById("nextButton").addEventListener("click",next);
 document.getElementById("previousButton").addEventListener("click",previous);
 
-audio.addEventListener("ended",next);
+  audio.addEventListener("ended",()=>{
+  if(index < playlist.length - 1){
+    next();
+  }else{
+    updatePlayButton(true);
+    render();
+    document.getElementById("playerStatus").textContent = "Riproduzione terminata";
+  }
+});
 audio.addEventListener("play",()=>{
   updatePlayButton();
   document.getElementById("playerStatus").textContent = "In riproduzione";
