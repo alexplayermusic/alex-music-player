@@ -416,17 +416,8 @@ function onlineCover(title,artist,token){
     })
     .catch(()=>null);
 }
-  audio.addEventListener("play", () => {
-  updatePlayButton();
-  render();
-});
-
-audio.addEventListener("pause", () => {
-  updatePlayButton();
-  render();
-});
-
- audio.addEventListener("play", () => {
+  
+audio.addEventListener("play", () => {
   updatePlayButton();
   render();
 });
