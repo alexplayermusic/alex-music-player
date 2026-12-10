@@ -582,10 +582,20 @@ function playPause(){
   }
 }
 
-function next(){
-  if(playlist.length) selectSong((index+1)%playlist.length);
-}
 
+function next(){
+  if(!playlist.length) return;
+
+  if(index < playlist.length - 1){
+    selectSong(index + 1);
+  }else{
+    audio.pause();
+    audio.currentTime = audio.duration || audio.currentTime;
+    updatePlayButton(true);
+    render();
+    document.getElementById("playerStatus").textContent = "Riproduzione terminata";
+  }
+}
 function previous(){
   if(!playlist.length) return;
   if(audio.currentTime > 3){
