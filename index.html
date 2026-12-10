@@ -435,7 +435,7 @@ function formatTime(seconds){
   return mins + ":" + secs;
 }
 
-async function selectSong(i){
+async function selectSong(i, autoplay = true){
   if(i < 0 || i >= playlist.length) return;
 
   if(index === i){
