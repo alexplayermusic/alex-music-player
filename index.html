@@ -250,18 +250,29 @@ to{height:15px;opacity:1}
     padding:0;
     box-sizing: border-box;
     }
-  #song{
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 18px !important;
-    }
-  #song li{
-    border: 2px solid #a8324a !important;
-    #songs{
-    padding: 0!important;
-      margin: 0 auto !important;
-      widht: 100%;
-      box-sizing: border-box;
+ #songs{
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+}
+
+#songs li{
+  background: #1b1423;
+  border: 2px solid #a8324a !important;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+} 
 </style>
 </head>
 
