@@ -655,7 +655,7 @@ files.addEventListener("change",async function(){
       }
     }
     await refresh();
-    statusBox.textContent = added + " brani salvati";
+    statusBox.textContent = playlist.lenght + " brani salvati";
   }catch(e){
     statusBox.textContent = "Errore durante il salvataggio";
   }
