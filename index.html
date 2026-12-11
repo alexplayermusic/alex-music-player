@@ -395,6 +395,10 @@ function render(){
 
   playlist.forEach((song,i)=>{
     const li = document.createElement("li");
+    li.style background="#1b1423";
+    li.style border="1px solid #493653";
+    li.style borderRadius="14px";
+    li.style padding="12px";
     const name = document.createElement("span");
     name.className = "songname" + (i===index ? " active" : "");
     name.textContent = "♫  " + song.name;
