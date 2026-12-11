@@ -40,19 +40,23 @@ h1{
   letter-spacing:3px;font-size:23px;margin:17px 0 8px;
 }
 .subtitle{color:#a18bac;font-size:11px;letter-spacing:4px}
+
 .add{
-  width:100%;padding:16px;margin:10px 0 22px;
-  border:1px solid var(--purple);border-radius:30px;
-  background:#61377c;color:white;font-size:15px;
+  width:100%;
+  padding:16px;
+  margin:10px 0 22px;
+  border:1px solid #c9a45b;
+  border-radius:30px;
+  background:linear-gradient(145deg,#29251e,#151515);
+  color:#e7cc8d;
+  font-size:15px;
+  font-weight:bold;
+  letter-spacing:1px;
+  box-shadow:0 4px 16px #c9a45b22;
 }
-h2{color:var(--purple-light);font-size:16px;margin-bottom:8px}
-#count{color:var(--muted);font-size:12px}
-#songs{list-style:none;padding:0;margin:12px 0}
-#songs li{
-  display:flex;align-items:center;gap:8px;
-  padding:13px;margin:9px 0;
-  border:1px solid #392744;border-radius:12px;
-  background:#21182b;
+.add:active{
+  background:linear-gradient(145deg,#b38a45,#e7cc8d);
+  color:#151515;
 }
 .songname{
   flex:1;min-width:0;overflow-wrap:anywhere;
