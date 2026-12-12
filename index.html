@@ -536,8 +536,8 @@ function readTags(blob){
   });
 }
 
-function embeddedCover(tags){
-  function embeddedCoverBlob(tags){
+
+function embeddedCoverBlob(tags){
   const p = tags.picture;
   if(!p || !p.data) return null;
 
@@ -549,16 +549,12 @@ function embeddedCover(tags){
   }catch(e){
     return null;
   }
-  }
-  const p = tags.picture;
-  if(!p || !p.data) return null;
-  try{
-    return URL.createObjectURL(
-      new Blob([new Uint8Array(p.data)],{type:p.format||"image/jpeg"})
-    );
-  }catch(e){ return null; }
 }
 
+function embeddedCover(tags){
+  const blob = embeddedCoverBlob(tags);
+  return blob ? URL.createObjectURL(blob) : null;
+}
 function cleanName(name){
   return name.replace(/\.[^.]+$/,"").replace(/[_-]/g," ").trim();
 }
