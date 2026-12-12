@@ -508,6 +508,19 @@ function readTags(blob){
 }
 
 function embeddedCover(tags){
+  function embeddedCoverBlob(tags){
+  const p = tags.picture;
+  if(!p || !p.data) return null;
+
+  try{
+    return new Blob(
+      [new Uint8Array(p.data)],
+      {type:p.format || "image/jpeg"}
+    );
+  }catch(e){
+    return null;
+  }
+  }
   const p = tags.picture;
   if(!p || !p.data) return null;
   try{
