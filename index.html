@@ -633,7 +633,13 @@ if(localBlob){
     if(token !== selectionToken) return;
     if(url){
       showCover(url);
-      document.getElementById("playerStatus").textContent = "Copertina trovata online";
+      
+     if(url){
+  showCover(url);
+  song.coverUrl = url;
+  await saveTrackCover(song.id,url);
+  render();
+  document.getElementById("playerStatus").textContent = "Copertina trovata online"; document.getElementById("playerStatus").textContent = "Copertina trovata online";
     }else{
       showCover(null);
       document.getElementById("playerStatus").textContent = "Logo Alex Music Player";
