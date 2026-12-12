@@ -488,7 +488,7 @@ function render(){
 
     const wave = document.createElement("div");
     wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
-    wave.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
+    wave.innerHTML = "<span></span>"repeat(15)
 
     info.append(name,wave);
 
