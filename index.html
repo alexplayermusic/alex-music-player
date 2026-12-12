@@ -638,39 +638,50 @@ async function selectSong(i, autoplay = true){
   document.getElementById("artist").textContent = artist;
   document.getElementById("album").textContent = album;
 
+
 const localBlob = embeddedCoverBlob(tags);
-const local = localBlob ? URL.createObjectURL(localBlob) : null;
 
 if(localBlob){
   await saveTrackCover(song.id,localBlob);
   song.cover = localBlob;
-  render();
-}
-  if(local){
-    showCover(local);
-    document.getElementById("playerStatus").textContent = "Copertina originale del brano";
-  }else{
-    document.getElementById("playerStatus").textContent = "Ricerca copertina online...";
-    const url = await onlineCover(
-      artist === "Artista sconosciuto" ? "" : artist,
-      title,token
-    );
-    if(token !== selectionToken) return;
-    if(url){
-      showCover(url);
-      
-     if(url){
-  showCover(url);
-  song.coverUrl = url;
-  await saveTrackCover(song.id,url);
-  render();
-  document.getElementById("playerStatus").textContent = "Copertina trovata online"; document.getElementById("playerStatus").textContent = "Copertina trovata online";
-    }else{
-      showCover(null);
-      document.getElementById("playerStatus").textContent = "Logo Alex Music Player";
-    }
-  }
 
+  const local = URL.createObjectURL(localBlob);
+  showCover(local);
+
+  document.getElementById("playerStatus").textContent =
+    "Copertina originale del brano";
+
+  render();
+
+}else{
+  document.getElementById("playerStatus").textContent =
+    "Ricerca copertina online...";
+
+  const url = await onlineCover(
+    artist === "Artista sconosciuto" ? "" : artist,
+    title,
+    token
+  );
+
+  if(token !== selectionToken) return;
+
+  if(url){
+    showCover(url);
+    song.cover = url;
+
+    await saveTrackCover(song.id,url);
+    render();
+
+    document.getElementById("playerStatus").textContent =
+      "Copertina trovata online";
+
+  }else{
+    showCover(null);
+
+    document.getElementById("playerStatus").textContent =
+      "Logo Alex Music Player";
+  }
+}
  if(autoplay){
   try{
     await audio.play();
