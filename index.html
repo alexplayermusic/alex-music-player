@@ -613,7 +613,14 @@ async function selectSong(i, autoplay = true){
   document.getElementById("artist").textContent = artist;
   document.getElementById("album").textContent = album;
 
-  const local = embeddedCover(tags);
+const localBlob = embeddedCoverBlob(tags);
+const local = localBlob ? URL.createObjectURL(localBlob) : null;
+
+if(localBlob){
+  await saveTrackCover(song.id,localBlob);
+  song.cover = localBlob;
+  render();
+}
   if(local){
     showCover(local);
     document.getElementById("playerStatus").textContent = "Copertina originale del brano";
