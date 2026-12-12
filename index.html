@@ -438,6 +438,7 @@ async function refresh(){
   render();
 }
 
+
 function render(){
   songs.innerHTML = "";
   document.getElementById("count").textContent = playlist.length + " brani salvati";
@@ -446,13 +447,47 @@ function render(){
   playlist.forEach((song,i)=>{
     const li = document.createElement("li");
     li.style.background = "#1b1423";
-li.style.border = "2px solid #c9a45b";
-li.style.borderRadius = "14px";
-li.style.padding = "12px";
+    li.style.border = "2px solid #c9a45b";
+    li.style.borderRadius = "14px";
+    li.style.padding = "10px";
+    li.style.display = "flex";
+    li.style.alignItems = "center";
+    li.style.gap = "12px";
+
+    const thumb = document.createElement("img");
+    thumb.style.width = "52px";
+    thumb.style.height = "52px";
+    thumb.style.objectFit = "cover";
+    thumb.style.borderRadius = "8px";
+    thumb.style.border = "1px solid #c9a45b";
+    thumb.style.flexShrink = "0";
+
+    if(song.cover instanceof Blob){
+      if(!song._coverObjectURL){
+        song._coverObjectURL = URL.createObjectURL(song.cover);
+      }
+      thumb.src = song._coverObjectURL;
+    }else if(typeof song.cover === "string"){
+      thumb.src = song.cover;
+    }else{
+      thumb.src = "icon-192.png";
+    }
+
+    const info = document.createElement("div");
+    info.className = "song-info";
+    info.style.flex = "1";
+    info.style.minWidth = "0";
+
     const name = document.createElement("span");
     name.className = "songname" + (i===index ? " active" : "");
     name.textContent = "♫  " + song.name;
     name.onclick = () => selectSong(i);
+
+    const wave = document.createElement("div");
+    wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
+    wave.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
+
+    info.append(name,wave);
 
     const del = document.createElement("button");
     del.className = "delete";
@@ -460,20 +495,11 @@ li.style.padding = "12px";
     del.setAttribute("aria-label","Elimina " + song.name);
     del.onclick = () => removeSong(song.id);
 
-    const info = document.createElement("div");
-info.className = "song-info";
-info.append(name);
-
-const wave = document.createElement("div");
-wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
-wave.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
-
-info.append(wave);
-
-li.append(info,del);
-songs.append(li);
+    li.append(thumb,info,del);
+    songs.append(li);
   });
 }
+
 
 function showCover(url){
   if(coverURL && coverURL.startsWith("blob:")){
