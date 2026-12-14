@@ -607,6 +607,51 @@ function showScreen(which){
   onlineScreen.classList.toggle("active",which === "online");
   window.scrollTo(0,0);
 }
+  async function searchOnline(){
+  const input = document.getElementById("onlineSearch");
+  const results = document.getElementById("onlineResults");
+  const status = document.getElementById("onlineStatus");
+  const query = input.value.trim();
+
+  if(!query){
+    status.textContent = "Inserisci il nome di un artista o di un brano";
+    return;
+  }
+
+  status.textContent = "Ricerca in corso...";
+  results.innerHTML = "";
+
+  try{
+    const url = "https://itunes.apple.com/search?term=" +
+      encodeURIComponent(query) + "&entity=song&limit=15";
+
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("Ricerca non disponibile");
+
+    const data = await response.json();
+
+    if(!data.results.length){
+      status.textContent = "Nessun brano trovato";
+      return;
+    }
+
+    status.textContent = data.results.length + " brani trovati";
+
+    data.results.forEach(track => {
+      const item = document.createElement("div");
+      item.className = "online-result";
+      item.innerHTML = `
+        <strong>${track.trackName}</strong>
+        <div>${track.artistName}</div>
+        <audio controls src="${track.previewUrl || ""}"></audio>
+      `;
+      results.appendChild(item);
+    });
+
+  }catch(error){
+    status.textContent = "Errore durante la ricerca. Riprova.";
+  }
+  }
 
 
 function readTags(blob){
