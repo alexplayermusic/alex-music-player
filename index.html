@@ -637,16 +637,33 @@ function showScreen(which){
 
     status.textContent = data.results.length + " brani trovati";
 
-    data.results.forEach(track => {
-      const item = document.createElement("div");
-      item.className = "online-result";
-      item.innerHTML = `
-        <strong>${track.trackName}</strong>
-        <div>${track.artistName}</div>
-        <audio controls src="${track.previewUrl || ""}"></audio>
-      `;
-      results.appendChild(item);
-    });
+    
+
+data.results.forEach(track => {
+  const item = document.createElement("div");
+  item.className = "online-result";
+
+  item.innerHTML = `
+    <strong>${track.trackName}</strong>
+    <div>${track.artistName}</div>
+    <audio controls src="${track.previewUrl || ""}"></audio>
+  `;
+
+  item.addEventListener("click", function(e){
+    if(e.target.tagName === "AUDIO") return;
+
+    if(track.previewUrl){
+      audio.src = track.previewUrl;
+      audio.load();
+      audio.play();
+      document.getElementById("playerStatus").textContent =
+        "Riproduzione: " + track.trackName;
+      showScreen("player");
+    
+  });
+
+  results.appendChild(item);
+});
 
   }catch(error){
     status.textContent = "Errore durante la ricerca. Riprova.";
