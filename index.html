@@ -562,11 +562,14 @@ function showCover(url){
   }
 }
 
+
 function showScreen(which){
   libraryScreen.classList.toggle("active",which === "library");
   playerScreen.classList.toggle("active",which === "player");
+  onlineScreen.classList.toggle("active",which === "online");
   window.scrollTo(0,0);
 }
+
 
 function readTags(blob){
   return new Promise(resolve=>{
