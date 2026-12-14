@@ -943,8 +943,9 @@ audio.addEventListener("play",()=>{
   document.getElementById("playerStatus").textContent = "In riproduzione";
 });
 audio.addEventListener("pause",()=>{
-  updatePlayButton(!autoplay);
+  updatePlayButton();
   if(audio.src) document.getElementById("playerStatus").textContent = "In pausa";
+});
 });
 audio.addEventListener("loadedmetadata",()=>{
   document.getElementById("duration").textContent = formatTime(audio.duration);
