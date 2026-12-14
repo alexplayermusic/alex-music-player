@@ -950,7 +950,6 @@ audio.addEventListener("pause",()=>{
   updatePlayButton();
   if(audio.src) document.getElementById("playerStatus").textContent = "In pausa";
 });
-});
 audio.addEventListener("loadedmetadata",()=>{
   document.getElementById("duration").textContent = formatTime(audio.duration);
 });
