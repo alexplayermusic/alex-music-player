@@ -909,8 +909,18 @@ function updatePlayButton(finished = false){
 }
 
   function playPause(){
-  if(!playlist.length) return;
+  if(!audio.src) return;
 
+    if(audio.paused)}
+  if(audio.paused){
+    if(audio.ended){
+      audio,currentTime=0;
+      }
+    audio.play().catch(()=>{};
+    }else{
+    audio.pause();
+    }
+}
   if(index === -1){
     selectSong(0);
   }else if(audio.paused){
