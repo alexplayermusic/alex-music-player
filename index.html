@@ -924,7 +924,10 @@ document.getElementById("addButton").addEventListener("click", function(){
 document.getElementById("backButton").addEventListener("click",()=>showScreen("library"));
   document.getElementById("openPlayerButton").addEventListener("click",()=>showScreen("player"));
   document.getElementById("openOnlineButton").addEventListener("click",()=>showScreen("online"));
-  document.getElementById("onlineSearchButton").addEventListener("click", searchOnline);
+document.getElementById("onlineSearchButton").addEventListener("click", function(){
+  document.getElementById("onlineStatus").textContent = "PULSANTE FUNZIONANTE!";
+  searchOnline();
+});  
 document.getElementById("playButton").addEventListener("click",playPause);
 document.getElementById("nextButton").addEventListener("click",next);
 document.getElementById("previousButton").addEventListener("click",previous);
