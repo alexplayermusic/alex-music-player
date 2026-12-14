@@ -392,6 +392,40 @@ audio{display:none}
   <audio id="audio" preload="metadata"></audio>
 </main>
 
+  
+<!-- SCHERMATA 3: ONLINE MUSIC -->
+<main id="onlineScreen" class="screen">
+
+  <div class="player-top">
+    <button class="back" onclick="showScreen('library')">← LIBRERIA</button>
+    <div>
+      <div class="now-label">DISCOVER MUSIC</div>
+      <div class="player-brand">ONLINE MUSIC</div>
+    </div>
+  </div>
+
+  <section class="player-card">
+    <h2>RICERCA MUSICALE</h2>
+    <input
+      id="onlineSearch"
+      type="search"
+      placeholder="Artista o titolo del brano..."
+    >
+
+    <button id="onlineSearchButton" class="main">
+      CERCA BRANI
+    </button>
+
+    <div id="onlineStatus">
+      Cerca la tua musica preferita
+    </div>
+
+    <div id="onlineResults"></div>
+  </section>
+
+</main>
+
+
 <script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
