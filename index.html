@@ -639,6 +639,7 @@ function showScreen(which){
 
     
 
+
 data.results.forEach(track => {
   const item = document.createElement("div");
   item.className = "online-result";
@@ -659,10 +660,12 @@ data.results.forEach(track => {
       document.getElementById("playerStatus").textContent =
         "Riproduzione: " + track.trackName;
       showScreen("player");
-    
+    }
   });
 
   results.appendChild(item);
+});
+
 });
 
   }catch(error){
