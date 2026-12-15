@@ -615,6 +615,7 @@ function showScreen(which){
   window.scrollTo(0,0);
 }
  
+
 async function searchOnline(){
   const query = document.getElementById("onlineSearch").value.trim();
   const status = document.getElementById("onlineStatus");
@@ -632,8 +633,8 @@ async function searchOnline(){
     const params = new URLSearchParams({
       client_id: "396323bc",
       format: "json",
-      limit: "15",
-      namesearch: query,
+      limit: "50",
+      search: query,
       type: "single albumtrack",
       audioformat: "mp32",
       imagesize: "300"
@@ -653,12 +654,54 @@ async function searchOnline(){
       throw new Error(data.headers.error_message || "Errore Jamendo");
     }
 
-    if(!data.results || data.results.length === 0){
-      status.textContent = "Nessun brano trovato.";
+    const normalize = value =>
+      (value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .trim();
+
+    const words = normalize(query).split(/\s+/).filter(Boolean);
+
+    const matchingTracks = (data.results || [])
+      .map(track => {
+        const name = normalize(track.name);
+        const artist = normalize(track.artist_name);
+        const album = normalize(track.album_name);
+        const combined = name + " " + artist + " " + album;
+
+        const matches = words.every(word =>
+          combined.includes(word)
+        );
+
+        let score = 0;
+
+        if(name === normalize(query)) score += 10;
+        if(artist === normalize(query)) score += 10;
+        if(album === normalize(query)) score += 8;
+
+        if(name.includes(normalize(query))) score += 5;
+        if(artist.includes(normalize(query))) score += 5;
+
+        words.forEach(word => {
+          if(name.includes(word)) score += 3;
+          if(artist.includes(word)) score += 3;
+          if(album.includes(word)) score += 1;
+        });
+
+        return {track, matches, score};
+      })
+      .filter(item => item.matches)
+      .sort((a,b) => b.score - a.score)
+      .map(item => item.track);
+
+    if(matchingTracks.length === 0){
+      status.textContent = "Nessun risultato pertinente. Prova un'altra ricerca.";
       return;
     }
 
-    data.results.forEach(track => {
+    matchingTracks.forEach(track => {
       const item = document.createElement("div");
       item.className = "online-result";
 
@@ -707,11 +750,14 @@ async function searchOnline(){
       results.appendChild(item);
     });
 
-    status.textContent = data.results.length + " brani trovati su Jamendo.";
+    status.textContent =
+      matchingTracks.length + " risultati pertinenti su Jamendo.";
 
   }catch(error){
     console.error("Errore Jamendo:", error);
     status.textContent = "Errore durante la ricerca. Riprova.";
+  
+        
    }
   }
 
