@@ -614,70 +614,105 @@ function showScreen(which){
   onlineScreen.classList.toggle("active",which === "online");
   window.scrollTo(0,0);
 }
-  async function searchOnline(){
-  const input = document.getElementById("onlineSearch");
-  const results = document.getElementById("onlineResults");
+ 
+async function searchOnline(){
+  const query = document.getElementById("onlineSearch").value.trim();
   const status = document.getElementById("onlineStatus");
-  const query = input.value.trim();
+  const results = document.getElementById("onlineResults");
 
   if(!query){
-    status.textContent = "Inserisci il nome di un artista o di un brano";
+    status.textContent = "Scrivi il nome di un brano o artista.";
     return;
   }
 
-  status.textContent = "Ricerca in corso...";
+  status.textContent = "Ricerca su Jamendo in corso...";
   results.innerHTML = "";
 
   try{
-    const url = "https://itunes.apple.com/search?term=" +
-      encodeURIComponent(query) + "&entity=song&limit=15";
+    const params = new URLSearchParams({
+      client_id: "396323bc",
+      format: "json",
+      limit: "15",
+      namesearch: query,
+      type: "single albumtrack",
+      audioformat: "mp32",
+      imagesize: "300"
+    });
 
-    const response = await fetch(url);
-    if(!response.ok) throw new Error("Ricerca non disponibile");
+    const response = await fetch(
+      "https://api.jamendo.com/v3.0/tracks/?" + params.toString()
+    );
+
+    if(!response.ok){
+      throw new Error("Errore di collegamento");
+    }
 
     const data = await response.json();
 
-    if(!data.results.length){
-      status.textContent = "Nessun brano trovato";
+    if(data.headers.status !== "success"){
+      throw new Error(data.headers.error_message || "Errore Jamendo");
+    }
+
+    if(!data.results || data.results.length === 0){
+      status.textContent = "Nessun brano trovato.";
       return;
     }
 
-    status.textContent = data.results.length + " brani trovati";
+    data.results.forEach(track => {
+      const item = document.createElement("div");
+      item.className = "online-result";
 
-    
+      const name = document.createElement("strong");
+      name.textContent = track.name;
 
+      const artist = document.createElement("div");
+      artist.textContent = track.artist_name;
 
-data.results.forEach(track => {
-  const item = document.createElement("div");
-  item.className = "online-result";
+      const duration = document.createElement("div");
+      const minutes = Math.floor(track.duration / 60);
+      const seconds = String(track.duration % 60).padStart(2, "0");
+      duration.textContent = minutes + ":" + seconds;
 
-  item.innerHTML = `
-    <strong>${track.trackName}</strong>
-    <div>${track.artistName}</div>
-    <audio controls src="${track.previewUrl || ""}"></audio>
-  `;
+      item.appendChild(name);
+      item.appendChild(artist);
+      item.appendChild(duration);
 
-  item.addEventListener("click", function(e){
-    if(e.target.tagName === "AUDIO") return;
+      item.addEventListener("click", function(){
+        if(!track.audio) return;
 
-    if(track.previewUrl){
-      audio.src = track.previewUrl;
-      audio.load();
-      audio.play();
-      document.getElementById("playerStatus").textContent =
-        "Riproduzione: " + track.trackName;
-      showScreen("player");
-    }
-  });
+        selectionToken++;
+        index = -1;
 
-  results.appendChild(item);
-});
+        audio.pause();
+        audio.src = track.audio;
+        audio.load();
 
+        document.getElementById("title").textContent = track.name;
+        document.getElementById("artist").textContent = track.artist_name;
+        document.getElementById("album").textContent = track.album_name || "";
 
+        showCover(track.image || track.album_image || null);
+
+        document.getElementById("playerStatus").textContent =
+          "Riproduzione: " + track.name;
+
+        showScreen("player");
+
+        audio.play().catch(() => {
+          document.getElementById("playerStatus").textContent =
+            "Tocca Play per avviare il brano.";
+        });
+      });
+
+      results.appendChild(item);
+    });
+
+    status.textContent = data.results.length + " brani trovati su Jamendo.";
 
   }catch(error){
+    console.error("Errore Jamendo:", error);
     status.textContent = "Errore durante la ricerca. Riprova.";
-  }
+   }
   }
 
 
