@@ -828,6 +828,12 @@ async function selectSong(i, autoplay = true){
   currentURL = URL.createObjectURL(song.blob);
   audio.src = currentURL;
   audio.load();
+  if(autoplay){
+  audio.play().catch(()=>{
+    document.getElementById("playerStatus").textContent =
+      "Premi Play per ascoltare";
+  });
+}
 
   showCover(null);
   document.getElementById("title").textContent = cleanName(song.name);
@@ -893,16 +899,7 @@ if(localBlob){
     document.getElementById("playerStatus").textContent =
       "Logo Alex Music Player";
   }
-}
- if(autoplay){
-  try{
-    await audio.play();
-  }catch(e){
-    document.getElementById("playerStatus").textContent = "Premi Play per ascoltare";
-  }
-}else{
-  document.getElementById("playerStatus").textContent = "Brano pronto per la riproduzione";
-} 
+ 
 updatePlayButton();
 }
 
