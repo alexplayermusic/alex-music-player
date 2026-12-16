@@ -619,7 +619,10 @@ function showScreen(which){
 }
  
 async function searchOnline(){
-  alert("RICERCA YOUTUBE AVVIATA")+document.getElementById("onlineSearch").value);
+ const input = document.getElementById("onlineSearch");
+alert("1 - FUNZIONE AVVIATA");
+alert("2 - CAMPO TROVATO: " + (input !== null));
+alert("3 - VALORE: " + input.value);
   const input = document.getElementById("onlineSearch");
   const status = document.getElementById("onlineStatus");
   const results = document.getElementById("onlineResults");
