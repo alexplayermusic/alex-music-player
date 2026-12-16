@@ -704,6 +704,7 @@ async function searchOnline(){
         showScreen("player");
 
         const player = document.getElementById("youtubePlayer");
+        player.hidden=false;
         player.innerHTML = "";
 
         const iframe = document.createElement("iframe");
