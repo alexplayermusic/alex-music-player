@@ -989,15 +989,37 @@ function updatePlayButton(finished = false){
     document.getElementById("playerStatus").textContent = "Riproduzione terminata";
   }
 }
+
 function previous(){
   if(!playlist.length) return;
+
   if(audio.currentTime > 3){
     audio.currentTime = 0;
   }else{
     selectSong((index-1+playlist.length)%playlist.length);
   }
-c
+}
 
+document.getElementById("addButton").addEventListener("click", function(){
+  document.getElementById("files").click();
+});
+
+document.getElementById("backButton").addEventListener("click",()=>{
+  showScreen("library");
+});
+
+document.getElementById("openPlayerButton").addEventListener("click",()=>{
+  showScreen("player");
+});
+
+document.getElementById("openOnlineButton").addEventListener("click",()=>{
+  showScreen("online");
+});
+
+document.getElementById("onlineSearchButton").addEventListener("click", function(){
+  document.getElementById("onlineStatus").textContent =
+    "PULSANTE COLLEGATO CORRETTAMENTE";
+});
 
   document.getElementById("addButton").addEventListener("click", function(){
   document.getElementById("files").click();
