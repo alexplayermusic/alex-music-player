@@ -996,7 +996,7 @@ function previous(){
   }else{
     selectSong((index-1+playlist.length)%playlist.length);
   }
-}
+c
 
 
   document.getElementById("addButton").addEventListener("click", function(){
@@ -1005,7 +1005,9 @@ function previous(){
 document.getElementById("backButton").addEventListener("click",()=>showScreen("library"));
   document.getElementById("openPlayerButton").addEventListener("click",()=>showScreen("player"));
   document.getElementById("openOnlineButton").addEventListener("click",()=>showScreen("online"));
-document.getElementById("onlineSearchButton").addEventListener("click", searchOnline);
+document.getElementById("onlineSearchButton").addEventListener("click", function(){;
+document.getElementById("onlineStatus").textContent=PULSANTE COLLEGATO CORRETTAMENTE";
+});
 
   document.getElementById("playButton").addEventListener("click",playPause);
 document.getElementById("nextButton").addEventListener("click",next);
@@ -1014,7 +1016,7 @@ document.getElementById("previousButton").addEventListener("click",previous);
   audio.addEventListener("ended",()=>{
   if(index < playlist.length - 1){
     next();
-  }else{
+  celse{
     updatePlayButton();
     render();
     document.getElementById("playerStatus").textContent = "Riproduzione terminata";
