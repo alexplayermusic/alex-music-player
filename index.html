@@ -807,7 +807,7 @@ function formatTime(seconds){
 
 async function selectSong(i, autoplay = true){
   if(i < 0 || i >= playlist.length) return;
-  const youtubePlayer=document.getElementByld("youtubePlayer");
+  const youtubePlayer=document.getElementById("youtubePlayer");
   youtubePlayer.innerHTML="";
   youtubePlayer.hidden=true;
 
