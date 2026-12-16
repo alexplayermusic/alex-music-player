@@ -1028,7 +1028,7 @@ document.getElementById("previousButton").addEventListener("click",previous);
   audio.addEventListener("ended",()=>{
   if(index < playlist.length - 1){
     next();
-  celse{
+  }else{
     updatePlayButton();
     render();
     document.getElementById("playerStatus").textContent = "Riproduzione terminata";
