@@ -431,7 +431,9 @@ audio{display:none}
     >
 
     <button type="button" 
-    id="onlineSearchButton" class="main"> 
+    id="onlineSearchButton" 
+    class="main"
+      onclick="searchOnline()"> 
     CERCA BRANI
     </button>
 
@@ -1022,7 +1024,7 @@ document.getElementById("openPlayerButton").addEventListener("click",()=>{
 document.getElementById("openOnlineButton").addEventListener("click",()=>{
   showScreen("online");
 });
-  document.getElementById("onlineSearchButton").addEventListener("click",searchOnline);
+ 
  
 
 
