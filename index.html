@@ -534,6 +534,15 @@ body::before{background:
 @media(prefers-reduced-motion:reduce){.arm{transition:none}}
 #shuffleButton{display:block;margin:14px auto 0;padding:10px 22px;border-radius:30px;border:2px solid #d4a93a;background:none;color:#ffe082;font:600 15px system-ui}
 #shuffleButton[aria-pressed="true"]{background:#d4a93a;color:#1b1203}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:12px;padding:8px 10px 11px;border-radius:14px;background:#211a0b;border:1px solid #d4a93a;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.6);overflow:hidden;cursor:pointer}
+#mini[hidden]{display:none}
+#mini img{display:block;flex:none;width:54px;height:54px;border-radius:8px;border:1px solid #d4a93a;object-fit:cover;background:#000}
+#mini div{flex:1;min-width:0;text-align:left}
+#mini b,#mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini small{color:#ffe082}
+#mini button{width:46px;height:46px;border-radius:50%;border:0;background:#d4a93a;color:#1b1203;font-size:20px}
+#mini i{position:absolute;left:0;bottom:0;height:3px;background:#ffe082}
+body.con-mini{padding-bottom:90px}
 </style>
 </head>
 
@@ -824,7 +833,6 @@ function render(){
     const name = document.createElement("span");
     name.className = "songname" + (i===index ? " active" : "");
     name.textContent = "♫  " + song.name;
-    name.onclick = () => selectSong(i);
 
     const wave = document.createElement("div");
     wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
@@ -839,6 +847,8 @@ function render(){
     del.onclick = () => removeSong(song.id);
 
     li.append(thumb,info,del);
+    li.style.cursor = "pointer";
+    li.onclick = e => { if(!e.target.closest("button")) selectSong(i); };
     songs.append(li);
   });
 }
@@ -989,7 +999,7 @@ function playOnline(i){
   render();
   setPlayerOrigin("online");
   updateLyrics();
-  showScreen("player");
+  
 }
 
 
@@ -1924,6 +1934,29 @@ document.getElementById("shuffleButton").onclick=e=>{
   e.currentTarget.setAttribute("aria-pressed",shuffle);
   e.currentTarget.textContent="🔀 Casuale: "+(shuffle?"sì":"no");
 };
+</script>
+<div id="mini" hidden role="button" aria-label="Apri il player"><img alt=""><div><b></b><small></small></div><button type="button"></button><i></i></div>
+<script>
+(()=>{
+const m=document.getElementById("mini"), img=m.querySelector("img"), b=m.querySelector("button");
+const testo=(el,v)=>{ if(el.textContent!==v) el.textContent=v; };
+function aggiorna(){
+  const vis=!!audio.getAttribute("src") && !playerScreen.classList.contains("active");
+  m.hidden=!vis; document.body.classList.toggle("con-mini",vis);
+  if(!vis) return;
+  const riga=onlineIndex < 0 && document.querySelector("#songs li.active .thumb");
+  const c=!cover.hidden ? cover.getAttribute("src") : riga ? riga.getAttribute("src") : document.getElementById("placeholder").getAttribute("src");
+  if(img.getAttribute("src")!==c) img.src=c;
+  testo(m.querySelector("b"),document.getElementById("title").textContent);
+  testo(m.querySelector("small"),document.getElementById("artist").textContent);
+  testo(b,audio.paused ? "▶" : "Ⅱ");
+  b.setAttribute("aria-label",audio.paused ? "Riproduci" : "Pausa");
+  m.querySelector("i").style.width=(100*audio.currentTime/(audio.duration||1))+"%";
+}
+b.onclick=e=>{ e.stopPropagation(); playPause(); aggiorna(); };
+m.onclick=()=>{ setPlayerOrigin(onlineScreen.classList.contains("active") ? "online" : "library"); showScreen("player"); aggiorna(); };
+setInterval(aggiorna,300);
+})();
 </script>
 </body>
 </html>
