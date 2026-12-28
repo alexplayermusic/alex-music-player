@@ -548,6 +548,15 @@ body.con-mini{padding-bottom:90px}
 #soloPreferiti[aria-pressed="true"]{background:#d4a93a;color:#1b1203}
 #songs li[hidden]{display:none!important}
 #songs .cuore{flex:none;background:none;border:0;color:#d4a93a;font-size:26px;padding:6px 8px}
+#songs{gap:8px}
+#songs li{padding:6px 8px;gap:10px;border-radius:12px}
+#songs .thumb{width:44px;height:44px}
+#songs .song-info{gap:1px;text-align:left}
+#songs .songname,#songs .chi{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:1.35}
+#songs .chi{font-size:13px;color:#b9a7d6}
+#songs .song-wave:not(.active){display:none}
+#songs .song-wave.active{height:14px;margin:2px 0 0;transform:scale(.55);transform-origin:left center}
+#songs .cuore{font-size:22px;padding:4px}
 </style>
 </head>
 
@@ -824,6 +833,17 @@ function salta(passo){
   return true;
 }
 
+function dati(nome){
+  const pulito = nome.replace(/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma)$/i,"").replace(/_/g," ").trim();
+  const p = pulito.split(/\s+[-–]\s+/);
+  if(p.length < 2) return {titolo:pulito, artista:""};
+  const quante = x => playlist.filter(s => s.name.toLowerCase().includes(x.toLowerCase())).length;
+  const primo = p[0], ultimo = p[p.length-1];
+  /* il nome che ricorre di più nella libreria è l'artista */
+  if(quante(primo) > quante(ultimo)) return {titolo:p.slice(1).join(" - "), artista:primo};
+  return {titolo:p.slice(0,-1).join(" - "), artista:ultimo};
+}
+
 function render(){
   songs.innerHTML = "";
   document.getElementById("count").textContent = playlist.length + " brani salvati";
@@ -856,19 +876,23 @@ function render(){
 
     const name = document.createElement("span");
     name.className = "songname" + (i===index ? " active" : "");
-    name.textContent = "♫  " + song.name;
+    const d = dati(song.name);
+    name.textContent = d.titolo;
+    const chi = document.createElement("small");
+    chi.className = "chi";
+    chi.textContent = d.artista || "Artista sconosciuto";
 
     const wave = document.createElement("div");
     wave.className = "song-wave" + (i===index && !audio.paused ? " active" : "");
     wave.innerHTML = "<span></span>".repeat(5);
 
-    info.append(name,wave);
+    info.append(name,chi,wave);
 
     const del = document.createElement("button");
     del.className = "delete";
     del.textContent = "✕";
     del.setAttribute("aria-label","Elimina " + song.name);
-    del.onclick = () => removeSong(song.id);
+    del.onclick = () => { if(confirm("Eliminare \"" + d.titolo + "\" dalla libreria?")) removeSong(song.id); };
 
     const cuore = document.createElement("button");
     cuore.type = "button";
@@ -1144,8 +1168,8 @@ async function selectSong(i, autoplay = true){
 }
 
   showCover(null);
-  document.getElementById("title").textContent = cleanName(song.name);
-  document.getElementById("artist").textContent = "Artista sconosciuto";
+  document.getElementById("title").textContent = dati(song.name).titolo;
+  document.getElementById("artist").textContent = dati(song.name).artista || "Artista sconosciuto";
   document.getElementById("album").textContent = "Lettura informazioni...";
   document.getElementById("playerStatus").textContent = "Lettura informazioni musicali...";
   updateLyrics();
@@ -1168,8 +1192,8 @@ async function selectSong(i, autoplay = true){
     }
   }
 
-  const title = tags.title || cleanName(song.name);
-  const artist = tags.artist || "Artista sconosciuto";
+  const title = tags.title || dati(song.name).titolo;
+  const artist = tags.artist || dati(song.name).artista || "Artista sconosciuto";
   const album = tags.album || "Album sconosciuto";
 
   document.getElementById("title").textContent = title;
