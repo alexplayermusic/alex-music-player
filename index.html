@@ -543,6 +543,11 @@ body::before{background:
 #mini button{width:46px;height:46px;border-radius:50%;border:0;background:#d4a93a;color:#1b1203;font-size:20px}
 #mini i{position:absolute;left:0;bottom:0;height:3px;background:#ffe082}
 body.con-mini{padding-bottom:90px}
+#cercaBrano{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:12px 16px;border-radius:30px;border:1px solid #d4a93a;background:#140f06;color:#fff;font-size:16px}
+#soloPreferiti{margin:0 0 10px;padding:9px 18px;border-radius:30px;border:1px solid #d4a93a;background:none;color:#ffe082;font-size:15px}
+#soloPreferiti[aria-pressed="true"]{background:#d4a93a;color:#1b1203}
+#songs li[hidden]{display:none!important}
+#songs .cuore{flex:none;background:none;border:0;color:#d4a93a;font-size:26px;padding:6px 8px}
 </style>
 </head>
 
@@ -563,6 +568,8 @@ body.con-mini{padding-bottom:90px}
   <button class="add" id="addButton">＋ AGGIUNGI I TUOI BRANI</button>
 
   <h2>LA MIA PLAYLIST</h2>
+  <input id="cercaBrano" type="search" placeholder="🔍 Cerca nella libreria" aria-label="Cerca nella libreria">
+  <button id="soloPreferiti" type="button" aria-pressed="false">♡ Solo preferiti</button>
   <div id="count">0 brani salvati</div>
   <ul id="songs"></ul>
   <div id="emptyMessage" class="empty" hidden>La tua playlist è vuota.<br>Aggiungi i tuoi brani per iniziare.</div>
@@ -800,6 +807,23 @@ async function refresh(){
 }
 
 
+var preferiti = new Set(), soloPreferiti = false, cerca = "";
+try{ preferiti = new Set(JSON.parse(localStorage.getItem("preferiti")) || []); }catch(e){}
+
+function salta(passo){
+  if(!soloPreferiti || onlineIndex >= 0) return false;
+  const tutti = playlist.map((s,n)=>n).filter(n => preferiti.has(String(playlist[n].id)));
+  if(!tutti.length) return false;
+  const altri = tutti.filter(n => n !== index);
+  if(!altri.length) return true;
+  let j;
+  if(shuffle) j = altri[Math.floor(Math.random()*altri.length)];
+  else if(passo > 0) j = tutti.find(n => n > index) ?? tutti[0];
+  else j = [...tutti].reverse().find(n => n < index) ?? tutti[tutti.length-1];
+  selectSong(j);
+  return true;
+}
+
 function render(){
   songs.innerHTML = "";
   document.getElementById("count").textContent = playlist.length + " brani salvati";
@@ -846,7 +870,20 @@ function render(){
     del.setAttribute("aria-label","Elimina " + song.name);
     del.onclick = () => removeSong(song.id);
 
-    li.append(thumb,info,del);
+    const cuore = document.createElement("button");
+    cuore.type = "button";
+    const si = preferiti.has(String(song.id));
+    cuore.className = "cuore" + (si ? " si" : "");
+    cuore.textContent = si ? "♥" : "♡";
+    cuore.setAttribute("aria-label",(si ? "Togli dai preferiti " : "Aggiungi ai preferiti ") + song.name);
+    cuore.onclick = () => {
+      const k = String(song.id);
+      preferiti.has(k) ? preferiti.delete(k) : preferiti.add(k);
+      try{ localStorage.setItem("preferiti", JSON.stringify([...preferiti])); }catch(e){}
+      render();
+    };
+    li.hidden = !song.name.toLowerCase().includes(cerca) || (soloPreferiti && !si);
+    li.append(thumb,info,cuore,del);
     li.style.cursor = "pointer";
     li.onclick = e => { if(!e.target.closest("button")) selectSong(i); };
     songs.append(li);
@@ -1262,6 +1299,7 @@ function updatePlayButton(finished = false){
 } 
 
   function next(){
+  if(salta(1)) return;
   if(shuffle){
     const lista = onlineIndex >= 0 ? onlineList : playlist;
     const ora = onlineIndex >= 0 ? onlineIndex : index;
@@ -1298,6 +1336,7 @@ function updatePlayButton(finished = false){
 }
 
 function previous(){
+  if(salta(-1)) return;
   if(onlineIndex >= 0){
     if(audio.currentTime > 3 || onlineIndex === 0){
       audio.currentTime = 0;
@@ -1957,6 +1996,15 @@ b.onclick=e=>{ e.stopPropagation(); playPause(); aggiorna(); };
 m.onclick=()=>{ setPlayerOrigin(onlineScreen.classList.contains("active") ? "online" : "library"); showScreen("player"); aggiorna(); };
 setInterval(aggiorna,300);
 })();
+</script>
+<script>
+document.getElementById("cercaBrano").oninput=e=>{ cerca=e.target.value.trim().toLowerCase(); render(); };
+document.getElementById("soloPreferiti").onclick=e=>{
+  soloPreferiti=!soloPreferiti;
+  e.currentTarget.setAttribute("aria-pressed",soloPreferiti);
+  e.currentTarget.textContent=(soloPreferiti?"♥":"♡")+" Solo preferiti";
+  render();
+};
 </script>
 </body>
 </html>
