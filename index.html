@@ -558,6 +558,7 @@ body.con-mini{padding-bottom:90px}
 #songs .song-wave:not(.active){display:none}
 #songs .song-wave.active{height:14px;margin:2px 0 0;transform:scale(.55);transform-origin:left center}
 #songs .cuore{font-size:22px;padding:4px}
+#songs .invia{flex:none;background:none;border:0;color:#d4a93a;padding:6px 4px}
 </style>
 </head>
 
@@ -845,6 +846,21 @@ function dati(nome){
   return {titolo:p.slice(0,-1).join(" - "), artista:ultimo};
 }
 
+async function condividi(song){
+  const tipi = {mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",opus:"audio/ogg",wav:"audio/wav",flac:"audio/flac",aac:"audio/aac"};
+  const est = (song.name.split(".").pop() || "").toLowerCase();
+  try{
+    const file = new File([song.blob], song.name, {type: tipi[est] || song.blob.type || "audio/mpeg"});
+    if(!navigator.canShare || !navigator.canShare({files:[file]})){
+      alert("Questo browser non permette di condividere questo file.");
+      return;
+    }
+    await navigator.share({files:[file], title: dati(song.name).titolo});
+  }catch(e){
+    if(e.name !== "AbortError") alert("Condivisione non riuscita.");
+  }
+}
+
 function render(){
   songs.innerHTML = "";
   document.getElementById("count").textContent = playlist.length + " brani salvati";
@@ -908,7 +924,13 @@ function render(){
       render();
     };
     li.hidden = !song.name.toLowerCase().includes(cerca) || (soloPreferiti && !si);
-    li.append(thumb,info,cuore,del);
+    const invia = document.createElement("button");
+    invia.type = "button";
+    invia.className = "invia";
+    invia.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
+    invia.setAttribute("aria-label","Condividi " + song.name);
+    invia.onclick = () => condividi(song);
+    li.append(thumb,info,invia,cuore,del);
     li.style.cursor = "pointer";
     li.onclick = e => { if(!e.target.closest("button")) selectSong(i); };
     songs.append(li);
