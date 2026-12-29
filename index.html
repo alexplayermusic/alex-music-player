@@ -580,6 +580,7 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
 #sotto .tempi{display:flex;justify-content:space-between;width:100%;color:#e9dcb8;font-size:13px}
 #sotto .firma{color:#d4a93a;font:600 14px Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){#sotto .onde i{animation:none;transform:scaleY(.5)}}
+#sotto .marchio{width:84px;height:auto;max-height:84px;object-fit:contain}
 </style>
 </head>
 
@@ -2168,6 +2169,10 @@ for(let n=0;n<23;n++){
   i.style.animationDelay=-(n*5%13)/10+"s";
   d.firstChild.append(i);
 }
+const logo=document.createElement("img");
+logo.className="marchio"; logo.alt="Logo Alex Music Player";
+logo.src=(document.querySelector(".logo img")||document.getElementById("placeholder")).getAttribute("src");
+d.querySelector(".onde").after(logo);
 playerScreen.append(d);
 const t=x=>isFinite(x) ? Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0") : "0:00";
 setInterval(()=>{
