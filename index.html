@@ -567,6 +567,8 @@ body.con-mini{padding-bottom:90px}
 #pienoButton{display:block;margin:10px auto 0;padding:10px 22px;border-radius:30px;border:2px solid #d4a93a;background:none;color:#ffe082;font:600 15px system-ui}
 .nascosto{display:none!important}
 body.pieno #playerScreen{min-height:90vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+body.pieno #pienoButton{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;opacity:0;pointer-events:none;transition:opacity .4s;background:rgba(0,0,0,.6);border-width:1px;z-index:60;white-space:nowrap}
+body.pieno.mostra-esci #pienoButton{opacity:1;pointer-events:auto}
 </style>
 </head>
 
@@ -2130,6 +2132,18 @@ b.onclick=async()=>{
   try{ lock=await navigator.wakeLock.request("screen"); }catch(e){}
 };
 document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement && document.body.classList.contains("pieno")) esci(); });
+})();
+</script>
+<script>
+/* in tutto schermo il tasto Esci compare solo al tocco */
+(()=>{
+let t;
+document.addEventListener("click",e=>{
+  if(!document.body.classList.contains("pieno") || e.target.closest("#pienoButton")) return;
+  document.body.classList.add("mostra-esci");
+  clearTimeout(t); t=setTimeout(()=>document.body.classList.remove("mostra-esci"),3000);
+});
+document.getElementById("pienoButton").addEventListener("click",()=>{ clearTimeout(t); document.body.classList.remove("mostra-esci"); });
 })();
 </script>
 </body>
