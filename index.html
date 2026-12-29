@@ -569,6 +569,17 @@ body.con-mini{padding-bottom:90px}
 body.pieno #playerScreen{min-height:90vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
 body.pieno #pienoButton{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;opacity:0;pointer-events:none;transition:opacity .4s;background:rgba(0,0,0,.6);border-width:1px;z-index:60;white-space:nowrap}
 body.pieno.mostra-esci #pienoButton{opacity:1;pointer-events:auto}
+#sotto{display:none}
+body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;align-items:center;gap:14px;margin:26px auto 0;width:min(84vw,420px)}
+#sotto .onde{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:52px}
+#sotto .onde i{width:6px;height:100%;border-radius:4px;background:linear-gradient(#fff3c4,#d4a93a 50%,#7a5a14);transform-origin:bottom;animation:onda .9s ease-in-out infinite alternate;animation-play-state:paused}
+#sotto.suona .onde i{animation-play-state:running}
+@keyframes onda{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+#sotto .linea{width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.2)}
+#sotto .linea b{display:block;height:100%;width:0;border-radius:4px;background:#d4a93a}
+#sotto .tempi{display:flex;justify-content:space-between;width:100%;color:#e9dcb8;font-size:13px}
+#sotto .firma{color:#d4a93a;font:600 14px Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){#sotto .onde i{animation:none;transform:scaleY(.5)}}
 </style>
 </head>
 
@@ -2144,6 +2155,28 @@ document.addEventListener("click",e=>{
   clearTimeout(t); t=setTimeout(()=>document.body.classList.remove("mostra-esci"),3000);
 });
 document.getElementById("pienoButton").addEventListener("click",()=>{ clearTimeout(t); document.body.classList.remove("mostra-esci"); });
+})();
+</script>
+<script>
+/* riempimento sotto il disco in tutto schermo */
+(()=>{
+const d=document.createElement("div"); d.id="sotto";
+d.innerHTML='<div class="onde"></div><div class="linea"><b></b></div><div class="tempi"><span></span><span></span></div><div class="firma">Alex Music Player</div>';
+for(let n=0;n<23;n++){
+  const i=document.createElement("i");
+  i.style.animationDuration=(.5+(n*7%11)/14)+"s";
+  i.style.animationDelay=-(n*5%13)/10+"s";
+  d.firstChild.append(i);
+}
+playerScreen.append(d);
+const t=x=>isFinite(x) ? Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0") : "0:00";
+setInterval(()=>{
+  if(!document.body.classList.contains("pieno")) return;
+  d.classList.toggle("suona",!audio.paused);
+  d.querySelector(".linea b").style.width=(100*audio.currentTime/(audio.duration||1))+"%";
+  const s=d.querySelectorAll(".tempi span");
+  s[0].textContent=t(audio.currentTime); s[1].textContent=t(audio.duration);
+},300);
 })();
 </script>
 </body>
