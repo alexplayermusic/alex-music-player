@@ -591,6 +591,8 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
 .campo-box #onlineSearch::-webkit-search-cancel-button{display:none}
 #svuota{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#d4a93a;color:#000;font-size:15px}
 #svuota[hidden]{display:none}
+.backup{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.backup button{padding:8px 16px;border-radius:30px;border:1px solid #d4a93a;background:#000;color:#ffe082;font-size:14px}
 </style>
 </head>
 
@@ -2207,6 +2209,48 @@ const mostra=()=>{ x.hidden=!campo.value; };
 x.onclick=()=>{ campo.value=""; campo.dispatchEvent(new Event("input",{bubbles:true})); campo.focus(); mostra(); };
 campo.addEventListener("input",mostra);
 setInterval(mostra,400); /* voce e incolla scrivono senza evento */
+})();
+</script>
+<script>
+/* swipe su titolo e artista per cambiare brano (il disco resta per lo scratch) */
+["title","artist"].forEach(id=>{
+  const el=document.getElementById(id); let x=null,y=0;
+  el.style.touchAction="pan-y"; el.style.userSelect="none";
+  el.addEventListener("pointerdown",e=>{ x=e.clientX; y=e.clientY; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointerup",e=>{
+    if(x===null) return;
+    const dx=e.clientX-x, dy=e.clientY-y; x=null;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) dx<0 ? next() : previous();
+  });
+  el.addEventListener("pointercancel",()=>{ x=null; });
+});
+
+/* backup dei preferiti: si salvano i nomi dei file */
+(()=>{
+const box=document.createElement("div"); box.className="backup";
+box.innerHTML='<button type="button">Salva preferiti</button><button type="button">Ripristina preferiti</button><input type="file" accept=".json,application/json" hidden>';
+document.getElementById("soloPreferiti").after(box);
+const [salva,apri,file]=box.children;
+salva.onclick=()=>{
+  const nomi=playlist.filter(s=>preferiti.has(String(s.id))).map(s=>s.name);
+  if(!nomi.length){ alert("Non hai ancora preferiti da salvare."); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(nomi)],{type:"application/json"}));
+  a.download="preferiti-alex.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+apri.onclick=()=>file.click();
+file.onchange=async()=>{
+  try{
+    const nomi=new Set(JSON.parse(await file.files[0].text()));
+    let n=0;
+    playlist.forEach(s=>{ if(nomi.has(s.name)){ preferiti.add(String(s.id)); n++; } });
+    localStorage.setItem("preferiti",JSON.stringify([...preferiti]));
+    render();
+    alert("Preferiti ripristinati: "+n+" su "+nomi.size);
+  }catch(e){ alert("Il file non è un backup valido."); }
+  file.value="";
+};
 })();
 </script>
 </body>
