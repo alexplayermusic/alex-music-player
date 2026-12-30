@@ -581,6 +581,16 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
 #sotto .firma{color:#d4a93a;font:600 14px Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){#sotto .onde i{animation:none;transform:scaleY(.5)}}
 #sotto .marchio{width:84px;height:84px;object-fit:contain;border-radius:50%;mix-blend-mode:screen}
+#voiceSearch,#pasteSearch{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px!important;margin:4px;border-radius:999px!important;border:1px solid #d4a93a!important;background:#000!important;color:#ffe082!important;font:600 15px system-ui!important;box-shadow:0 4px 16px rgba(212,169,58,.22)!important;transition:transform .15s}
+#voiceSearch::before,#pasteSearch::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--icona) center/contain no-repeat;mask:var(--icona) center/contain no-repeat}
+#voiceSearch{--icona:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%279%27%20y%3D%273%27%20width%3D%276%27%20height%3D%2711%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200014%200M12%2018v3%27/%3E%3C/svg%3E")}
+#pasteSearch{--icona:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%2714%27%20height%3D%2716%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M9%205V3h6v2M9%2011h6M9%2015h4%27/%3E%3C/svg%3E")}
+#voiceSearch:active,#pasteSearch:active{transform:scale(.95)}
+.campo-box{position:relative;display:block;flex:1 1 auto;min-width:0;width:100%}
+.campo-box #onlineSearch{box-sizing:border-box;width:100%;padding-right:48px!important}
+.campo-box #onlineSearch::-webkit-search-cancel-button{display:none}
+#svuota{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#d4a93a;color:#000;font-size:15px}
+#svuota[hidden]{display:none}
 </style>
 </head>
 
@@ -726,8 +736,8 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
     </div>
 
     <div class="quick-search">
-      <button type="button" id="voiceSearch">🎤 Parla</button>
-      <button type="button" id="pasteSearch">📋 Incolla e cerca</button>
+      <button type="button" id="voiceSearch">Parla</button>
+      <button type="button" id="pasteSearch">Incolla e cerca</button>
     </div>
 
     <button type="button" 
@@ -1887,12 +1897,12 @@ voiceBtn.addEventListener("click", ()=>{
   recognition.onend = ()=>{
     recognition = null;
     voiceBtn.classList.remove("listening");
-    voiceBtn.textContent = "🎤 Parla";
+    voiceBtn.textContent = "Parla";
     if(resume) audio.play().catch(()=>{});
     if(heard) searchText(heard);
   };
   voiceBtn.classList.add("listening");
-  voiceBtn.textContent = "🎤 Ti ascolto...";
+  voiceBtn.textContent = "Ti ascolto...";
   onlineStatusEl.textContent = "Di' artista o titolo del brano";
   recognition.start();
 });
@@ -2182,6 +2192,21 @@ setInterval(()=>{
   const s=d.querySelectorAll(".tempi span");
   s[0].textContent=t(audio.currentTime); s[1].textContent=t(audio.duration);
 },300);
+})();
+</script>
+<script>
+/* tasto per svuotare la ricerca online */
+(()=>{
+const campo=document.getElementById("onlineSearch");
+const box=document.createElement("span"); box.className="campo-box";
+campo.before(box); box.append(campo);
+const x=document.createElement("button");
+x.type="button"; x.id="svuota"; x.textContent="✕"; x.setAttribute("aria-label","Cancella il testo");
+box.append(x);
+const mostra=()=>{ x.hidden=!campo.value; };
+x.onclick=()=>{ campo.value=""; campo.dispatchEvent(new Event("input",{bubbles:true})); campo.focus(); mostra(); };
+campo.addEventListener("input",mostra);
+setInterval(mostra,400); /* voce e incolla scrivono senza evento */
 })();
 </script>
 </body>
