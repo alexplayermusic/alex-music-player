@@ -618,6 +618,8 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
 #grande [data-a="timer"]{position:relative}
 #grande em{position:absolute;left:0;right:0;bottom:-10px;font:600 11px system-ui;text-align:center}
 #grande .sotto2{display:flex;justify-content:flex-end;min-height:46px}
+#shuffleButton,#pienoButton,#playerScreen .volume-area{display:none!important}
+.vinyl{cursor:pointer}
 </style>
 </head>
 
@@ -2113,39 +2115,6 @@ document.getElementById("soloPreferiti").onclick=e=>{
 };
 </script>
 <script>
-/* fruscio del vinile, generato dal browser */
-(()=>{
-const b=document.createElement("button");
-b.id="fruscioButton"; b.type="button";
-document.getElementById("shuffleButton").after(b);
-let on=true, ctx, ultimo=0;
-try{ on=localStorage.getItem("fruscio")!=="no"; }catch(e){}
-const scrivi=()=>{ b.textContent="Fruscio vinile: "+(on?"sì":"no"); b.setAttribute("aria-pressed",on); };
-b.onclick=()=>{ on=!on; try{ localStorage.setItem("fruscio",on?"si":"no"); }catch(e){} scrivi(); if(on) suona(); };
-scrivi();
-const prepara=()=>{ ctx ||= new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume(); };
-document.addEventListener("pointerdown",prepara);
-function suona(){
-  prepara();
-  const sec=1.8, sr=ctx.sampleRate, buf=ctx.createBuffer(1,sr*sec,sr), d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++){
-    d[i]=(Math.random()*2-1)*.025;
-    if(Math.random()<14/sr) d[i]+=(Math.random()*2-1)*.6;
-  }
-  /* colpetto della puntina */
-  for(let i=0;i<sr*.03;i++) d[i]+=Math.sin(i*2*Math.PI*90/sr)*.5*(1-i/(sr*.03));
-  const src=ctx.createBufferSource(), vol=ctx.createGain();
-  src.buffer=buf;
-  vol.gain.setValueAtTime(.8,ctx.currentTime);
-  vol.gain.linearRampToValueAtTime(0,ctx.currentTime+sec);
-  src.connect(vol).connect(ctx.destination); src.start();
-}
-audio.addEventListener("play",()=>{
-  if(on && Date.now()-ultimo>1000){ ultimo=Date.now(); suona(); }
-});
-})();
-</script>
-<script>
 /* sfondo dalla copertina e tutto schermo */
 (()=>{
 const sfondo=document.createElement("div"); sfondo.id="sfondo";
@@ -2157,7 +2126,7 @@ setInterval(()=>{
 },400);
 
 const b=document.createElement("button"); b.id="pienoButton"; b.type="button"; b.textContent="⛶ Tutto schermo";
-document.getElementById("fruscioButton").after(b);
+document.getElementById("shuffleButton").after(b);
 let lock=null;
 function esci(){
   document.body.classList.remove("pieno");
@@ -2351,6 +2320,19 @@ document.getElementById("pienoButton").onclick=async()=>{
   try{ lock=await navigator.wakeLock.request("screen"); }catch(e){}
 };
 document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement) chiudi(); });
+})();
+</script>
+<script>
+/* un tocco sul disco (senza trascinare) apre lo schermo intero */
+(()=>{
+const disco=document.querySelector(".vinyl");
+let inizio=null;
+disco.addEventListener("pointerdown",e=>{ inizio={x:e.clientX,y:e.clientY,t:Date.now()}; });
+disco.addEventListener("pointerup",e=>{
+  if(inizio && Date.now()-inizio.t<300 && Math.hypot(e.clientX-inizio.x,e.clientY-inizio.y)<10)
+    setTimeout(()=>document.getElementById("pienoButton").click(),0);
+  inizio=null;
+});
 })();
 </script>
 </body>
