@@ -620,6 +620,11 @@ body.pieno #playerScreen #sotto{display:flex!important;flex-direction:column;ali
 #grande .sotto2{display:flex;justify-content:flex-end;min-height:46px}
 #shuffleButton,#pienoButton,#playerScreen .volume-area{display:none!important}
 .vinyl{cursor:pointer}
+#viz{display:none!important}
+#karaoke{min-height:76px;margin:10px 12px;text-align:center}
+#karaoke[hidden]{display:none}
+#karaoke b{display:block;color:#ffe082;font-size:19px;line-height:1.35}
+#karaoke small{display:block;margin-top:6px;color:#e9dcb8;opacity:.55;font-size:14px}
 </style>
 </head>
 
@@ -2333,6 +2338,45 @@ disco.addEventListener("pointerup",e=>{
     setTimeout(()=>document.getElementById("pienoButton").click(),0);
   inizio=null;
 });
+})();
+</script>
+<script>
+/* testo sincronizzato sotto il disco (da lrclib.net) */
+(()=>{
+const box=document.createElement("div"); box.id="karaoke"; box.innerHTML="<b></b><small></small>";
+document.getElementById("viz").after(box);
+const [ora,poi]=box.children, memoria=new Map();
+const testo=(el,v)=>{ if(el.textContent!==v) el.textContent=v; };
+const leggi=lrc=>lrc.split("\n").flatMap(r=>{
+  const m=r.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
+  return m ? [{t:60*m[1]+ +m[2], v:m[3].trim()||"♪"}] : [];
+});
+async function cerca(chiave,q,durata){
+  memoria.set(chiave,"attesa");
+  try{
+    const r=await fetch("https://lrclib.net/api/search?q="+encodeURIComponent(q));
+    if(!r.ok) throw 0;
+    const list=(await r.json()).filter(x=>x.syncedLyrics && Math.abs(x.duration-durata)<5);
+    list.sort((a,b)=>Math.abs(a.duration-durata)-Math.abs(b.duration-durata));
+    memoria.set(chiave, list[0] ? leggi(list[0].syncedLyrics) : []);
+  }catch(e){ setTimeout(()=>memoria.delete(chiave),15000); }
+}
+setInterval(()=>{
+  const song=onlineIndex<0 ? playlist[index] : null;
+  box.hidden=!song || !audio.getAttribute("src");
+  if(box.hidden || !isFinite(audio.duration)) return;
+  const titolo=document.getElementById("title").textContent;
+  let artista=document.getElementById("artist").textContent;
+  if(artista==="Artista sconosciuto") artista="";
+  const chiave=song.id+"|"+titolo+"|"+artista, righe=memoria.get(chiave);
+  if(righe===undefined) cerca(chiave,(artista+" "+titolo).trim(),audio.duration);
+  if(!Array.isArray(righe)){ testo(ora,"Cerco il testo…"); testo(poi,""); return; }
+  if(!righe.length){ testo(ora,"Testo sincronizzato non disponibile"); testo(poi,""); return; }
+  let i=-1;
+  while(i+1<righe.length && righe[i+1].t<=audio.currentTime+.2) i++;
+  testo(ora, i<0 ? "♪" : righe[i].v);
+  testo(poi, righe[i+1]?.v || "");
+},250);
 })();
 </script>
 </body>
